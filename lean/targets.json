@@ -9,5 +9,34 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-121847-EE3E-CafaroSchneelochVolumeComplexityTriangle",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Consider a single pure-qubit Schrödinger evolution satisfying the assumptions below. For each segment $[u,v]$, the instantaneous accessed area at $t$ is the Fubini–Study area of the coordinate rectangle with opposite corners $(\\theta(u),\\phi(u))$ and $(\\theta(t),\\phi(t))$. The area density is $\\sqrt{\\sin^2\\theta/16}$ in these coordinates. Let\n\n$$\n\\overline V(u,v)=\\frac{1}{v-u}\\int_u^v V_u(t)\\,dt,\\qquad\nC(u,v)=\\frac{V_{\\max}(u,v)-\\overline V(u,v)}{V_{\\max}(u,v)},\n$$\n\nwhere $V_u(t)$ is that instantaneous area and $V_{\\max}(u,v)$ is the area of the rectangle given by the separate ranges of $\\theta$ and $\\phi$ over $[u,v]$. The Lean target uses the infimum and supremum of each range for the bounds, which give the paper's minima and maxima when attained.\n\nFor every such evolution and every admissible triple $a<b<c$, does\n\n$$\nC(a,c)\\le C(a,b)+C(b,c)\n$$\n\nhold, with each of the three complexities evaluated using its own start time and normalization rectangle?",
+          "title": "Triangle inequality for Cafaro–Schneeloch qubit volume complexity in the regular Bloch chart",
+          "value": "The inequality would bound the complexity of a full evolution segment by the sum of the independently normalized complexities of its two successive parts."
+        },
+        "zh": {
+          "statement": "考虑同一条满足下列假设的纯态量子比特薛定谔演化。对区间 $[u,v]$，时刻 $t$ 的瞬时访问面积是以 $(\\theta(u),\\phi(u))$ 与 $(\\theta(t),\\phi(t))$ 为对角顶点的坐标矩形的富比尼–施图迪面积。该坐标下的面积密度为 $\\sqrt{\\sin^2\\theta/16}$。令\n\n$$\n\\overline V(u,v)=\\frac{1}{v-u}\\int_u^v V_u(t)\\,dt,\\qquad\nC(u,v)=\\frac{V_{\\max}(u,v)-\\overline V(u,v)}{V_{\\max}(u,v)}.\n$$\n\n其中 $V_u(t)$ 是上述瞬时面积，$V_{\\max}(u,v)$ 是分别取 $\\theta$ 与 $\\phi$ 在 $[u,v]$ 上的取值范围所围成的矩形的面积。Lean 目标用各取值范围的下确界与上确界作边界。边界值能够取到时，它们就是论文中的最小值与最大值。\n\n对于每条这样的演化和每组满足条件的 $a<b<c$，\n\n$$\nC(a,c)\\le C(a,b)+C(b,c)\n$$\n\n是否成立？计算三项复杂度时，每个区间各用自己的起始时刻和归一化矩形。",
+          "title": "正则布洛赫坐标图中的 Cafaro–Schneeloch 量子比特体积复杂度三角不等式",
+          "value": "若该不等式成立，就可以用相邻两段各自归一化的复杂度之和来控制整段演化的复杂度。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Carlo Cafaro",
+          "James Schneeloch"
+        ],
+        "locator": "arXiv:2612.02111v1, §V.B.2, PDF p. 23, equation (115) and the paragraph immediately after it. 第 V.B.2 节，PDF 第 23 页，式 (115) 及紧随其后的一段。",
+        "path": "README.md",
+        "prior_credit": "Carlo Cafaro and James Schneeloch compute four instances of the triangle inequality for one trajectory in equation (115), then raise the question of general validity and of conditions for validity.",
+        "revision": "9267fc354916ce448ccca977f3d352032c58f6da",
+        "sha256": "5a06146411711fc1939690be988e7e596b333a8e92a19e00a734f94698b34d6c"
+      },
+      "state": "preparing",
+      "target_digest": "6c6a71750fc5a29db0cced4ccb5068e8c0ea611be2e504bf67b89cb0a6feea97"
+    }
+  }
 }

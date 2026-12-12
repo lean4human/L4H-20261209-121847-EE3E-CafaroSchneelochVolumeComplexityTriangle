@@ -24,6 +24,30 @@
           "value": "若该不等式成立，就可以用相邻两段各自归一化的复杂度之和来控制整段演化的复杂度。"
         }
       },
+      "review": {
+        "boundary_cases": "Strict ordering excludes zero duration. Positivity excludes division by zero. Polar endpoints and one-dimensional segments are excluded. The manuscript explicitly gives bounds by infimum and supremum if an extremum is unattained, while the archived witness attains all bounds.",
+        "correspondence": {
+          "conclusion": "The full-segment complexity is bounded above by the sum of the two successive segment complexities, each evaluated with its own start and normalization rectangle.",
+          "correspondence": "The registered positive inequality is the specialization of the paper’s proposed general inequality to the stated regular class. A counterexample with attained extrema in this class also refutes general validity using the paper’s two-dimensional construction.",
+          "definitions": "The target uses the paper’s time average, endpoint rectangles weighted by Fubini–Study density, and normalization by the bounding rectangle of the segment. Bounds are taken as infima and suprema, agreeing with attained extrema.",
+          "hypotheses": "The manuscript explicitly restricts to a normalized continuously differentiable pure-qubit state, one continuous Hermitian Hamiltonian, a fixed pole-free Bloch chart, distinct rays and three admissible segments.",
+          "reviewer": "site-review--O7glePfgAgC2mR2whWlGBhgQ156zgekjjOqNhyVo9c",
+          "scope": "The proposition concerns the universal inequality for successive segments within the stated chart. The paper’s separate inquiry about conditions for validity and its one-coordinate conventions fall outside this registration.",
+          "source_statement": "In the second example of section five B, immediately after equation one hundred fifteen, Cafaro and Schneeloch leave unresolved whether their volume complexity satisfies a general triangle inequality."
+        },
+        "dependencies": "The frozen target defines the geometry and physical admissibility with Mathlib. The separate disproof invokes the Trureturing declaration at the registered commit for repository verification.",
+        "domains": "Time is real, the state has two complex components, and angles are read in the fixed computational basis. Coordinate ranges are images of closed time segments inside the indicated bounded chart.",
+        "evidence": {
+          "audit_sha256": "bf186dd8166f777cfdff8ec85d452d8f7e72ea6b98d07c28e01a0c0bd2898bd0",
+          "owner_pull_request": 1,
+          "proposal_sha256": "58ea9b3994d1d68a8731eaf431bf7321ba9b386323b87d28222653ec9bb9f061"
+        },
+        "nonvacuity": "The recorded counterexample satisfies the global regularity and chart conditions at all times and supplies three distinct rays and positive normalization areas for its three segments.",
+        "preparer": "site-publication-3992b41e090eb8b14357fc82cb934ca77440f64b",
+        "reviewer": "site-review--O7glePfgAgC2mR2whWlGBhgQ156zgekjjOqNhyVo9c",
+        "source_sha256": "c888dfb75873ba2526512fa5a241c50daa033ef49774aa6890fba18e0722579a",
+        "target_digest": "6c6a71750fc5a29db0cced4ccb5068e8c0ea611be2e504bf67b89cb0a6feea97"
+      },
       "source": {
         "authors": [
           "Carlo Cafaro",
@@ -35,7 +59,7 @@
         "revision": "3992b41e090eb8b14357fc82cb934ca77440f64b",
         "sha256": "c888dfb75873ba2526512fa5a241c50daa033ef49774aa6890fba18e0722579a"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "6c6a71750fc5a29db0cced4ccb5068e8c0ea611be2e504bf67b89cb0a6feea97"
     }
   }

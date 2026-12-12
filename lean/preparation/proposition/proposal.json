@@ -1,0 +1,118 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Consider a single pure-qubit Schrödinger evolution satisfying the assumptions below. For each segment $[u,v]$, the instantaneous accessed area at $t$ is the Fubini–Study area of the coordinate rectangle with opposite corners $(\\theta(u),\\phi(u))$ and $(\\theta(t),\\phi(t))$. The area density is $\\sqrt{\\sin^2\\theta/16}$ in these coordinates. Let",
+      "id": "instantaneous-area",
+      "lean_fragment": "noncomputable def CafaroSchneelochTriangle.fsDensity (θ : ℝ) : ℝ :=\n  Real.sqrt (Real.sin θ ^ 2 / 16)\n\n/-- The area of a coordinate rectangle with ordered bounds. -/\nnoncomputable def CafaroSchneelochTriangle.rectangleArea\n    (θlo θhi φlo φhi : ℝ) : ℝ :=\n  ∫ θ in θlo..θhi, (∫ _φ in φlo..φhi, CafaroSchneelochTriangle.fsDensity θ)\n\n/-- Equation (9), with the corner at the start of the segment. -/\nnoncomputable def CafaroSchneelochTriangle.instantaneousArea\n    (θ φ : ℝ → ℝ) (a t : ℝ) : ℝ :=\n  CafaroSchneelochTriangle.rectangleArea\n    (min (θ a) (θ t)) (max (θ a) (θ t)) (min (φ a) (φ t)) (max (φ a) (φ t))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "where $V_u(t)$ is that instantaneous area and $V_{\\max}(u,v)$ is the area of the rectangle given by the separate ranges of $\\theta$ and $\\phi$ over $[u,v]$. The Lean target uses the infimum and supremum of each range for the bounds, which give the paper's minima and maxima when attained.",
+      "id": "normalization-rectangle",
+      "lean_fragment": "def CafaroSchneelochTriangle.coordinateRange (f : ℝ → ℝ) (a b : ℝ) : Set ℝ :=\n  f '' Icc a b\n\n/-- Equations (11)–(13), using the lower and upper bounds of each coordinate range. -/\nnoncomputable def CafaroSchneelochTriangle.maximumArea (θ φ : ℝ → ℝ) (a b : ℝ) : ℝ :=\n  CafaroSchneelochTriangle.rectangleArea\n    (sInf (CafaroSchneelochTriangle.coordinateRange θ a b))\n    (sSup (CafaroSchneelochTriangle.coordinateRange θ a b))\n    (sInf (CafaroSchneelochTriangle.coordinateRange φ a b))\n    (sSup (CafaroSchneelochTriangle.coordinateRange φ a b))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\overline V(u,v)=\\frac{1}{v-u}\\int_u^v V_u(t)\\,dt,\\qquad\nC(u,v)=\\frac{V_{\\max}(u,v)-\\overline V(u,v)}{V_{\\max}(u,v)},\n$$\n\nwhere $V_u(t)$ is that instantaneous area and $V_{\\max}(u,v)$ is the area of the rectangle given by the separate ranges of $\\theta$ and $\\phi$ over $[u,v]$. The Lean target uses the infimum and supremum of each range for the bounds, which give the paper's minima and maxima when attained.",
+      "id": "mean-and-volume-complexity",
+      "lean_fragment": "noncomputable def CafaroSchneelochTriangle.meanArea (θ φ : ℝ → ℝ) (a b : ℝ) : ℝ :=\n  (∫ t in a..b, CafaroSchneelochTriangle.instantaneousArea θ φ a t) / (b - a)\n\n/-- The fraction of available area left unexplored, as in equation (1). -/\nnoncomputable def CafaroSchneelochTriangle.volumeComplexity\n    (θ φ : ℝ → ℝ) (a b : ℝ) : ℝ :=\n  (CafaroSchneelochTriangle.maximumArea θ φ a b - CafaroSchneelochTriangle.meanArea θ φ a b) /\n    CafaroSchneelochTriangle.maximumArea θ φ a b",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The state $\\psi\\colon\\mathbb R\\to\\mathbb C^2$ is $C^1$ and normalized at every time. One continuous, pointwise Hermitian Hamiltonian $H\\colon\\mathbb R\\to M_2(\\mathbb C)$ satisfies $i\\psi'(t)=H(t)\\psi(t)$ for all $t$, in units $\\hbar=1$.",
+      "id": "schrodinger-evolution",
+      "lean_fragment": "def CafaroSchneelochTriangle.ChartEvolution (state : ℝ → Fin 2 → ℂ)\n    (ham : ℝ → Matrix (Fin 2) (Fin 2) ℂ) (θ φ : ℝ → ℝ) : Prop :=\n  ContDiff ℝ 1 state ∧ Continuous ham ∧ ∀ t : ℝ,\n    (ham t).IsHermitian ∧ HasDerivAt state (deriv state t) t ∧\n    Complex.I • deriv state t = (ham t).mulVec (state t) ∧\n    (∑ i : Fin 2, ‖state t i‖ ^ 2) = 1 ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In the fixed computational basis, use $\\theta(t)=2\\arctan(|\\psi_1(t)|/|\\psi_0(t)|)$ and $\\phi(t)=\\arg\\psi_1(t)-\\arg\\psi_0(t)$ from equation (3), with $0<\\theta(t)<\\pi$ and $0\\le\\phi(t)<2\\pi$ for all $t$.",
+      "id": "fixed-chart-readouts",
+      "lean_fragment": "    2 * Real.arctan (‖state t 1‖ / ‖state t 0‖) = θ t ∧\n    (state t 1).arg - (state t 0).arg = φ t ∧\n    θ t ∈ Ioo 0 Real.pi ∧ φ t ∈ Ico 0 (2 * Real.pi)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The rays at $a,b,c$ are pairwise distinct, where two normalized vectors represent the same ray if they differ by a scalar of modulus $1$. Both coordinates vary on each of $[a,b]$, $[b,c]$, and $[a,c]$, and $V_{\\max}$ is positive on each of those segments.",
+      "id": "rays-and-admissible-segments",
+      "lean_fragment": "def CafaroSchneelochTriangle.VariesOn (f : ℝ → ℝ) (a b : ℝ) : Prop :=\n  ∃ x ∈ Icc a b, ∃ y ∈ Icc a b, f x ≠ f y\n\ndef CafaroSchneelochTriangle.SegmentAdmissible (θ φ : ℝ → ℝ) (a b : ℝ) : Prop :=\n  CafaroSchneelochTriangle.VariesOn θ a b ∧ CafaroSchneelochTriangle.VariesOn φ a b ∧\n    0 < CafaroSchneelochTriangle.maximumArea θ φ a b\n\n/-- Normalized vectors represent the same ray when they differ by a unit complex scalar. -/\ndef CafaroSchneelochTriangle.DistinctRays (v w : Fin 2 → ℂ) : Prop :=\n  ∀ z : ℂ, ‖z‖ = 1 → v ≠ z • w",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every such evolution and every admissible triple $a<b<c$, does\n\n$$\nC(a,c)\\le C(a,b)+C(b,c)\n$$\n\nhold, with each of the three complexities evaluated using its own start time and normalization rectangle?",
+      "id": "triangle-inequality",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (state : ℝ → Fin 2 → ℂ) (ham : ℝ → Matrix (Fin 2) (Fin 2) ℂ) (θ φ : ℝ → ℝ),\n    ChartEvolution state ham θ φ → ∀ a b c : ℝ, a < b → b < c →\n    DistinctRays (state a) (state b) → DistinctRays (state b) (state c) →\n    DistinctRays (state a) (state c) →\n    SegmentAdmissible θ φ a b → SegmentAdmissible θ φ b c → SegmentAdmissible θ φ a c →\n    volumeComplexity θ φ a c ≤ volumeComplexity θ φ a b + volumeComplexity θ φ b c",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "对于每条这样的演化和每组满足条件的 $a<b<c$，\n\n$$\nC(a,c)\\le C(a,b)+C(b,c)\n$$\n\n是否成立？计算三项复杂度时，每个区间各用自己的起始时刻和归一化矩形。",
+      "id": "triangle-inequality-zh",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (state : ℝ → Fin 2 → ℂ) (ham : ℝ → Matrix (Fin 2) (Fin 2) ℂ) (θ φ : ℝ → ℝ),\n    ChartEvolution state ham θ φ → ∀ a b c : ℝ, a < b → b < c →\n    DistinctRays (state a) (state b) → DistinctRays (state b) (state c) →\n    DistinctRays (state a) (state c) →\n    SegmentAdmissible θ φ a b → SegmentAdmissible θ φ b c → SegmentAdmissible θ φ a c →\n    volumeComplexity θ φ a c ≤ volumeComplexity θ φ a b + volumeComplexity θ φ b c",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-3992b41e090eb8b14357fc82cb934ca77440f64b",
+  "reading": {
+    "en": {
+      "contribution": "The fixed proposition states the universal inequality for a single normalized pure qubit evolution with regular Bloch angles. The counterexample evaluates the independently normalized complexities at three ordered times.",
+      "credit": "Carlo Cafaro and James Schneeloch gave four illustrative comparisons in equation one hundred fifteen and left general validity open. The registered Trureturing declaration gives a formal counterexample in the regular Bloch chart.",
+      "motivation": "The triangle inequality asks whether the complexity of a full qubit evolution segment is bounded by the sum of the complexities of its two successive pieces when each is normalized independently.",
+      "statement": "Consider a single pure-qubit Schrödinger evolution satisfying the assumptions below. For each segment $[u,v]$, the instantaneous accessed area at $t$ is the Fubini–Study area of the coordinate rectangle with opposite corners $(\\theta(u),\\phi(u))$ and $(\\theta(t),\\phi(t))$. The area density is $\\sqrt{\\sin^2\\theta/16}$ in these coordinates. Let\n\n$$\n\\overline V(u,v)=\\frac{1}{v-u}\\int_u^v V_u(t)\\,dt,\\qquad\nC(u,v)=\\frac{V_{\\max}(u,v)-\\overline V(u,v)}{V_{\\max}(u,v)},\n$$\n\nwhere $V_u(t)$ is that instantaneous area and $V_{\\max}(u,v)$ is the area of the rectangle given by the separate ranges of $\\theta$ and $\\phi$ over $[u,v]$. The Lean target uses the infimum and supremum of each range for the bounds, which give the paper's minima and maxima when attained.\n\nFor every such evolution and every admissible triple $a<b<c$, does\n\n$$\nC(a,c)\\le C(a,b)+C(b,c)\n$$\n\nhold, with each of the three complexities evaluated using its own start time and normalization rectangle?",
+      "title": "Triangle inequality for Cafaro–Schneeloch qubit volume complexity in the regular Bloch chart"
+    },
+    "zh": {
+      "contribution": "冻结命题在同一条归一化的量子比特纯态演化上陈述普遍不等式。反例取依次出现的三个时刻，分别计算各段按自身可访问面积归一化的复杂度。",
+      "credit": "Carlo Cafaro 和 James Schneeloch 在式一百一十五给出了四个成立实例，并留下普遍成立与否的问题。Trureturing 登记了正则布洛赫坐标图中的形式化反例。",
+      "motivation": "三角不等式询问整段量子比特演化的复杂度，是否始终由前后两段各自归一化后的复杂度之和控制。",
+      "statement": "考虑同一条满足下列假设的纯态量子比特薛定谔演化。对区间 $[u,v]$，时刻 $t$ 的瞬时访问面积是以 $(\\theta(u),\\phi(u))$ 与 $(\\theta(t),\\phi(t))$ 为对角顶点的坐标矩形的富比尼–施图迪面积。该坐标下的面积密度为 $\\sqrt{\\sin^2\\theta/16}$。令\n\n$$\n\\overline V(u,v)=\\frac{1}{v-u}\\int_u^v V_u(t)\\,dt,\\qquad\nC(u,v)=\\frac{V_{\\max}(u,v)-\\overline V(u,v)}{V_{\\max}(u,v)}.\n$$\n\n其中 $V_u(t)$ 是上述瞬时面积，$V_{\\max}(u,v)$ 是分别取 $\\theta$ 与 $\\phi$ 在 $[u,v]$ 上的取值范围所围成的矩形的面积。Lean 目标用各取值范围的下确界与上确界作边界。边界值能够取到时，它们就是论文中的最小值与最大值。\n\n对于每条这样的演化和每组满足条件的 $a<b<c$，\n\n$$\nC(a,c)\\le C(a,b)+C(b,c)\n$$\n\n是否成立？计算三项复杂度时，每个区间各用自己的起始时刻和归一化矩形。",
+      "title": "正则布洛赫坐标图中的 Cafaro–Schneeloch 量子比特体积复杂度三角不等式"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-121847-EE3E-CafaroSchneelochVolumeComplexityTriangle",
+  "review_scope": {
+    "boundary_cases": "Strict ordering excludes zero duration. Positivity excludes division by zero. Polar endpoints and one-dimensional segments are excluded. The manuscript explicitly gives bounds by infimum and supremum if an extremum is unattained, while the archived witness attains all bounds.",
+    "correspondence": {
+      "conclusion": "The full-segment complexity is bounded above by the sum of the two successive segment complexities, each evaluated with its own start and normalization rectangle.",
+      "correspondence": "The registered positive inequality is the specialization of the paper’s proposed general inequality to the stated regular class. A counterexample with attained extrema in this class also refutes general validity using the paper’s two-dimensional construction.",
+      "definitions": "The target uses the paper’s time average, endpoint rectangles weighted by Fubini–Study density, and normalization by the bounding rectangle of the segment. Bounds are taken as infima and suprema, agreeing with attained extrema.",
+      "hypotheses": "The manuscript explicitly restricts to a normalized continuously differentiable pure-qubit state, one continuous Hermitian Hamiltonian, a fixed pole-free Bloch chart, distinct rays and three admissible segments.",
+      "reviewer": "site-review--O7glePfgAgC2mR2whWlGBhgQ156zgekjjOqNhyVo9c",
+      "scope": "The proposition concerns the universal inequality for successive segments within the stated chart. The paper’s separate inquiry about conditions for validity and its one-coordinate conventions fall outside this registration.",
+      "source_statement": "In the second example of section five B, immediately after equation one hundred fifteen, Cafaro and Schneeloch leave unresolved whether their volume complexity satisfies a general triangle inequality."
+    },
+    "dependencies": "The frozen target defines the geometry and physical admissibility with Mathlib. The separate disproof invokes the Trureturing declaration at the registered commit for repository verification.",
+    "domains": "Time is real, the state has two complex components, and angles are read in the fixed computational basis. Coordinate ranges are images of closed time segments inside the indicated bounded chart.",
+    "nonvacuity": "The recorded counterexample satisfies the global regularity and chart conditions at all times and supplies three distinct rays and positive normalization areas for its three segments.",
+    "preparer": "site-publication-3992b41e090eb8b14357fc82cb934ca77440f64b",
+    "reviewer": "site-review--O7glePfgAgC2mR2whWlGBhgQ156zgekjjOqNhyVo9c",
+    "source_sha256": "c888dfb75873ba2526512fa5a241c50daa033ef49774aa6890fba18e0722579a",
+    "target_digest": "6c6a71750fc5a29db0cced4ccb5068e8c0ea611be2e504bf67b89cb0a6feea97"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Carlo Cafaro",
+      "James Schneeloch"
+    ],
+    "locator": "Page twenty-three, the second example of section five B, equation one hundred fifteen and the paragraph immediately following it. 第二十三页，第五节乙部分的第二个例子，式一百一十五及紧随其后的一段。",
+    "path": "README.md",
+    "prior_credit": "Carlo Cafaro and James Schneeloch compute four instances for one trajectory in equation one hundred fifteen, then raise the question of general validity and the conditions for validity. Trureturing records a formal counterexample in the regular chart.",
+    "revision": "3992b41e090eb8b14357fc82cb934ca77440f64b",
+    "sha256": "c888dfb75873ba2526512fa5a241c50daa033ef49774aa6890fba18e0722579a"
+  },
+  "source_digest": "c888dfb75873ba2526512fa5a241c50daa033ef49774aa6890fba18e0722579a",
+  "sources": {
+    "README.md": {
+      "sha256": "c888dfb75873ba2526512fa5a241c50daa033ef49774aa6890fba18e0722579a"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.Calculus.ContDiff.Deriv\nimport Mathlib.Analysis.Matrix.Normed\nimport Mathlib.Analysis.SpecialFunctions.Complex.Arg\nimport Mathlib.Analysis.SpecialFunctions.Integrals.Basic\nimport Mathlib.LinearAlgebra.Matrix.Hermitian\n\nopen Filter Set MeasureTheory\nopen scoped BigOperators Interval Real Topology Matrix Matrix.Norms.Elementwise ComplexConjugate\n\n/-- The Fubini–Study area density in the Bloch polar chart, as in equation (8). -/\nnoncomputable def CafaroSchneelochTriangle.fsDensity (θ : ℝ) : ℝ :=\n  Real.sqrt (Real.sin θ ^ 2 / 16)\n\n/-- The area of a coordinate rectangle with ordered bounds. -/\nnoncomputable def CafaroSchneelochTriangle.rectangleArea\n    (θlo θhi φlo φhi : ℝ) : ℝ :=\n  ∫ θ in θlo..θhi, (∫ _φ in φlo..φhi, CafaroSchneelochTriangle.fsDensity θ)\n\n/-- Equation (9), with the corner at the start of the segment. -/\nnoncomputable def CafaroSchneelochTriangle.instantaneousArea\n    (θ φ : ℝ → ℝ) (a t : ℝ) : ℝ :=\n  CafaroSchneelochTriangle.rectangleArea\n    (min (θ a) (θ t)) (max (θ a) (θ t)) (min (φ a) (φ t)) (max (φ a) (φ t))\n\ndef CafaroSchneelochTriangle.coordinateRange (f : ℝ → ℝ) (a b : ℝ) : Set ℝ :=\n  f '' Icc a b\n\n/-- Equations (11)–(13), using the lower and upper bounds of each coordinate range. -/\nnoncomputable def CafaroSchneelochTriangle.maximumArea (θ φ : ℝ → ℝ) (a b : ℝ) : ℝ :=\n  CafaroSchneelochTriangle.rectangleArea\n    (sInf (CafaroSchneelochTriangle.coordinateRange θ a b))\n    (sSup (CafaroSchneelochTriangle.coordinateRange θ a b))\n    (sInf (CafaroSchneelochTriangle.coordinateRange φ a b))\n    (sSup (CafaroSchneelochTriangle.coordinateRange φ a b))\n\n/-- The time average in equation (6), with the start reset for each segment. -/\nnoncomputable def CafaroSchneelochTriangle.meanArea (θ φ : ℝ → ℝ) (a b : ℝ) : ℝ :=\n  (∫ t in a..b, CafaroSchneelochTriangle.instantaneousArea θ φ a t) / (b - a)\n\n/-- The fraction of available area left unexplored, as in equation (1). -/\nnoncomputable def CafaroSchneelochTriangle.volumeComplexity\n    (θ φ : ℝ → ℝ) (a b : ℝ) : ℝ :=\n  (CafaroSchneelochTriangle.maximumArea θ φ a b - CafaroSchneelochTriangle.meanArea θ φ a b) /\n    CafaroSchneelochTriangle.maximumArea θ φ a b\n\ndef CafaroSchneelochTriangle.VariesOn (f : ℝ → ℝ) (a b : ℝ) : Prop :=\n  ∃ x ∈ Icc a b, ∃ y ∈ Icc a b, f x ≠ f y\n\ndef CafaroSchneelochTriangle.SegmentAdmissible (θ φ : ℝ → ℝ) (a b : ℝ) : Prop :=\n  CafaroSchneelochTriangle.VariesOn θ a b ∧ CafaroSchneelochTriangle.VariesOn φ a b ∧\n    0 < CafaroSchneelochTriangle.maximumArea θ φ a b\n\n/-- Normalized vectors represent the same ray when they differ by a unit complex scalar. -/\ndef CafaroSchneelochTriangle.DistinctRays (v w : Fin 2 → ℂ) : Prop :=\n  ∀ z : ℂ, ‖z‖ = 1 → v ≠ z • w\n\n/-- A normalized Schrödinger evolution in the two-coordinate chart of equation (3). -/\ndef CafaroSchneelochTriangle.ChartEvolution (state : ℝ → Fin 2 → ℂ)\n    (ham : ℝ → Matrix (Fin 2) (Fin 2) ℂ) (θ φ : ℝ → ℝ) : Prop :=\n  ContDiff ℝ 1 state ∧ Continuous ham ∧ ∀ t : ℝ,\n    (ham t).IsHermitian ∧ HasDerivAt state (deriv state t) t ∧\n    Complex.I • deriv state t = (ham t).mulVec (state t) ∧\n    (∑ i : Fin 2, ‖state t i‖ ^ 2) = 1 ∧\n    2 * Real.arctan (‖state t 1‖ / ‖state t 0‖) = θ t ∧\n    (state t 1).arg - (state t 0).arg = φ t ∧\n    θ t ∈ Ioo 0 Real.pi ∧ φ t ∈ Ico 0 (2 * Real.pi)\n\nopen CafaroSchneelochTriangle in\n/-- The universal triangle inequality on successive segments in the regular chart. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (state : ℝ → Fin 2 → ℂ) (ham : ℝ → Matrix (Fin 2) (Fin 2) ℂ) (θ φ : ℝ → ℝ),\n    ChartEvolution state ham θ φ → ∀ a b c : ℝ, a < b → b < c →\n    DistinctRays (state a) (state b) → DistinctRays (state b) (state c) →\n    DistinctRays (state a) (state c) →\n    SegmentAdmissible θ φ a b → SegmentAdmissible θ φ b c → SegmentAdmissible θ φ a c →\n    volumeComplexity θ φ a c ≤ volumeComplexity θ φ a b + volumeComplexity θ φ b c\n",
+    "state": "preparing",
+    "target_digest": "6c6a71750fc5a29db0cced4ccb5068e8c0ea611be2e504bf67b89cb0a6feea97"
+  },
+  "target_id": "proposition"
+}

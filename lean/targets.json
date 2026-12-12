@@ -29,11 +29,11 @@
           "Carlo Cafaro",
           "James Schneeloch"
         ],
-        "locator": "arXiv:2612.02111v1, §V.B.2, PDF p. 23, equation (115) and the paragraph immediately after it. 第 V.B.2 节，PDF 第 23 页，式 (115) 及紧随其后的一段。",
+        "locator": "Page twenty-three, the second example of section five B, equation one hundred fifteen and the paragraph immediately following it. 第二十三页，第五节乙部分的第二个例子，式一百一十五及紧随其后的一段。",
         "path": "README.md",
-        "prior_credit": "Carlo Cafaro and James Schneeloch compute four instances of the triangle inequality for one trajectory in equation (115), then raise the question of general validity and of conditions for validity.",
-        "revision": "9267fc354916ce448ccca977f3d352032c58f6da",
-        "sha256": "5a06146411711fc1939690be988e7e596b333a8e92a19e00a734f94698b34d6c"
+        "prior_credit": "Carlo Cafaro and James Schneeloch compute four instances for one trajectory in equation one hundred fifteen, then raise the question of general validity and the conditions for validity. Trureturing records a formal counterexample in the regular chart.",
+        "revision": "3992b41e090eb8b14357fc82cb934ca77440f64b",
+        "sha256": "c888dfb75873ba2526512fa5a241c50daa033ef49774aa6890fba18e0722579a"
       },
       "state": "preparing",
       "target_digest": "6c6a71750fc5a29db0cced4ccb5068e8c0ea611be2e504bf67b89cb0a6feea97"
